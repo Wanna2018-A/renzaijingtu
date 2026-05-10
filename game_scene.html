@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>庸夫镇 · 林间小道</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+            font-family: "SimSun", "宋体", "Noto Serif SC", serif;
+            /* 背景铺满整个页面，不裁剪（contain 模式，可能有留白） */
+            background-image: url('森林1.gif');
+            background-size: contain;
+            background-repeat: no-repeat;
+            background-position: center center;
+            background-color: #121212;  /* 留白区域用深色填充 */
+            cursor: pointer;
+            position: relative;
+        }
+
+        /* 角色通用样式 */
+        .character {
+            position: absolute;
+            bottom: 20%;                /* 稍微抬高，避免被对话框遮挡 */
+            background-size: contain;
+            background-repeat: no-repeat;
+            background-position: bottom center;
+            width: 180px;              /* 保持原缩小尺寸 */
+            height: 330px;
+            transition: opacity 0.5s;
+            pointer-events: none;
+        }
+
+        /* 巡警队长（左侧，向中间移动） */
+        .captain {
+            left: calc(50% - 220px);   /* 中线向左220px */
+            background-image: url('警局前辈.gif');
+            opacity: 1;
+        }
+
+        /* 主角/你（右侧，向中间移动） */
+        .player {
+            right: calc(50% - 220px);  /* 中线向右220px */
+            background-image: url('主角 站立.gif');
+            opacity: 0.6;
+        }
+
+        /* 对话框容器：固定在页面底部中央，适当缩小 */
+        .dialog-wrapper {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 70%;                /* 宽度适当 */
+            height: 150px;             /* 高度比原来小 */
+            background-image: url('对话框.gif');
+            background-size: 100% 100%;
+            background-repeat: no-repeat;
+            background-position: center;
+            box-shadow: 0 0 15px rgba(0,0,0,0.7);
+            z-index: 10;
+            cursor: pointer;
+        }
+
+        /* 文字层 */
+        .dialog-text-layer {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 85%;
+            text-align: center;
+            color: #2e2412;           /* 根据对话框颜色调整 */
+            text-shadow: 1px 1px 2px rgba(255,255,255,0.8);
+        }
+
+        .speaker {
+            font-weight: bold;
+            font-size: 22px;
+            margin-bottom: 8px;
+            letter-spacing: 2px;
+            color: #3a2c1a;
+        }
+
+        .content {
+            font-size: 19px;
+            line-height: 1.6;
+            letter-spacing: 1px;
+        }
+
+        /* 继续提示 */
+        .continue-hint {
+            position: absolute;
+            right: 15px;
+            bottom: 5px;
+            font-size: 13px;
+            color: #5a4a3a;
+            text-shadow: 1px 1px 1px white;
+            animation: blink 1.5s infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+    </style>
+</head>
+<body id="mainBody">
+    <!-- 角色立绘 -->
+    <div class="character captain" id="captain"></div>
+    <div class="character player" id="player"></div>
+
+    <!-- 对话框 -->
+    <div class="dialog-wrapper" id="dialogBox">
+        <div class="dialog-text-layer">
+            <div class="speaker" id="speakerName"></div>
+            <div class="content" id="dialogText"></div>
+        </div>
+        <div class="continue-hint" id="hint">▼ 点击继续</div>
+    </div>
+
+    <script>
+        // ========== 对话数据（“主角”已替换为“你”） ==========
+        const dialogSequence = [
+            {
+                speaker: "巡警队长",
+                text: "欢迎入职，年轻人。",
+                activeChar: "captain"
+            },
+            {
+                speaker: "巡警队长",
+                text: "记住：以法律为准绳，以职责为根本。",
+                activeChar: "captain"
+            },
+            {
+                speaker: "巡警队长",
+                text: "秉公执法，守一方平安。",
+                activeChar: "captain"
+            },
+            {
+                speaker: "巡警队长",
+                text: "今后庸夫镇的治安巡逻，由你正式接手。",
+                activeChar: "captain"
+            },
+            {
+                speaker: "你",
+                text: "是！！",
+                activeChar: "player"
+            }
+        ];
+
+        let currentIndex = 0;
+        const captainDiv = document.getElementById('captain');
+        const playerDiv = document.getElementById('player');
+        const speakerName = document.getElementById('speakerName');
+        const dialogText = document.getElementById('dialogText');
+        const hint = document.getElementById('hint');
+        const mainBody = document.getElementById('mainBody');
+        const dialogBox = document.getElementById('dialogBox');
+
+        function showDialog(index) {
+            if (index >= dialogSequence.length) {
+        hint.innerText = "（对话结束）";
+        hint.style.animation = "none";
+        // ✅ 新增：1.5秒后自动跳转到行走场景
+        setTimeout(() => {
+            window.location.href = "林间行走.html";
+        }, 1500);
+                return;
+            }
+
+            const item = dialogSequence[index];
+            speakerName.innerText = item.speaker;
+            dialogText.innerText = item.text;
+
+            if (item.activeChar === "captain") {
+                captainDiv.style.opacity = "1";
+                playerDiv.style.opacity = "0.6";
+            } else if (item.activeChar === "player") {
+                playerDiv.style.opacity = "1";
+                captainDiv.style.opacity = "0.6";
+            }
+
+            hint.innerText = "▼ 点击继续";
+            hint.style.animation = "blink 1.5s infinite";
+        }
+
+        // 点击背景任意位置继续
+        mainBody.addEventListener('click', function() {
+            currentIndex++;
+            showDialog(currentIndex);
+        });
+
+        // 点击对话框也能继续，并阻止冒泡避免触发两次
+        dialogBox.addEventListener('click', function(e) {
+            e.stopPropagation();
+            currentIndex++;
+            showDialog(currentIndex);
+        });
+
+        // 键盘空格/回车继续
+        document.addEventListener('keydown', function(e) {
+            if (e.code === 'Space' || e.code === 'Enter') {
+                e.preventDefault();
+                currentIndex++;
+                showDialog(currentIndex);
+            }
+        });
+
+        // 启动
+        showDialog(0);
+    </script>
+</body>
+</html>

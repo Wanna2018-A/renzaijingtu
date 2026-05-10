@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>锦旗 · 感谢游玩</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+            background: #000;
+            font-family: "SimSun", "宋体", "Noto Serif SC", serif;
+            user-select: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            cursor: pointer;
+        }
+
+        /* 锦旗图片层 */
+        .banner-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url('锦旗.jpg');
+            background-size: contain;   /* 完整显示，不裁剪 */
+            background-repeat: no-repeat;
+            background-position: center center;
+            background-color: #000;     /* 周围黑色衬托 */
+            z-index: 10;
+            transition: opacity 0.8s ease;
+        }
+
+        /* 黑屏文字层 */
+        .text-layer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #000;
+            z-index: 20;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 1.5s ease;
+            pointer-events: none;
+        }
+
+        .text-layer.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .thanks-text {
+            color: #f5e6d3;
+            font-size: 2.8rem;
+            font-weight: bold;
+            letter-spacing: 0.3em;
+            text-shadow: 0 0 20px rgba(255, 215, 0, 0.7), 0 0 40px rgba(255, 200, 0, 0.4);
+            margin-bottom: 2rem;
+            text-align: center;
+            line-height: 1.5;
+        }
+
+        .sub-text {
+            color: #e0cfa3;
+            font-size: 1.8rem;
+            letter-spacing: 0.2em;
+            text-shadow: 0 0 15px rgba(255, 200, 100, 0.6);
+            text-align: center;
+            line-height: 1.8;
+        }
+
+        /* 移动端调整 */
+        @media (max-width: 600px) {
+            .thanks-text {
+                font-size: 2rem;
+                letter-spacing: 0.2em;
+            }
+            .sub-text {
+                font-size: 1.3rem;
+            }
+        }
+    </style>
+</head>
+<body id="mainBody">
+    <!-- 锦旗图片（点击后消失） -->
+    <div class="banner-container" id="banner"></div>
+
+    <!-- 黑屏文字 -->
+    <div class="text-layer" id="textLayer">
+        <div class="thanks-text">感谢游玩！</div>
+        <div class="sub-text">愿法律长存您心，正义伴您左右！</div>
+    </div>
+
+    <script>
+        (function() {
+            const banner = document.getElementById('banner');
+            const textLayer = document.getElementById('textLayer');
+            const body = document.getElementById('mainBody');
+            let ended = false;
+
+            function showCredits() {
+                if (ended) return;
+                ended = true;
+                // 锦旗渐隐
+                banner.style.opacity = '0';
+                // 0.8秒后彻底隐藏并显示文字
+                setTimeout(() => {
+                    banner.style.display = 'none';
+                    textLayer.classList.add('active');
+                    // 文字出现后禁止再次点击（页面可保留）
+                    body.style.cursor = 'default';
+                }, 800);
+            }
+
+            // 点击任意位置触发
+            body.addEventListener('click', showCredits);
+
+            // 移动端触摸
+            body.addEventListener('touchstart', (e) => {
+                e.preventDefault();
+                showCredits();
+            });
+
+            // 也支持键盘任意键
+            document.addEventListener('keydown', (e) => {
+                e.preventDefault();
+                showCredits();
+            });
+        })();
+    </script>
+</body>
+</html>

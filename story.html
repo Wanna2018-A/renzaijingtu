@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+ <html lang="zh-CN">
+ <head>
+     <meta charset="UTF-8">
+     <title>人在警途 - 序章</title>
+     <style>
+         *{
+             margin: 0;
+             padding: 0;
+             box-sizing: border-box;
+         }
+         body{
+             margin:0;
+             width: 100vw;
+             height: 100vh;
+             /* 初始纯黑色 */
+             background-color: #000000;
+             /* 背景缓慢提亮过渡 */
+             transition: background-color 3s ease;
+             font-family: monospace;
+             display: flex;
+             flex-direction: column;
+             justify-content: center;
+             align-items: center;
+             gap: 35px;
+             overflow: hidden;
+         }
+         .text-line{
+             font-size: 24px;
+             text-align: center;
+             max-width: 850px;
+             color: #ffffff;
+             /* 文字渐显 */
+             opacity: 0;
+             transition: opacity 2.5s ease;
+         }
+         .final{
+             font-size: 32px;
+             color: #000000;
+             font-weight: bold;
+         }
+     </style>
+ </head>
+ <body>
+     <div class="text-line">欢迎来到庸夫镇…</div>
+     <div class="text-line">这个小镇的大家遵纪守法，爱岗敬业…</div>
+     <div class="text-line">与人为善，相亲相爱…</div>
+     <div class="text-line">而你，即将正式成为小镇警署的一员，参与守护这座小镇的任务中去…</div>
+     <script>
+         const lines = document.querySelectorAll('.text-line');
+         const bgSteps = ['#111111','#333333','#666666','#ffffff'];
+         for(let i = 0; i < lines.length; i++){
+             setTimeout(() => {
+                 // 1. 该行文字慢慢浮现
+                 lines[i].style.opacity = 1;
+                 // 2. 同步把背景提亮一格
+                 document.body.style.backgroundColor = bgSteps[i];
+             }, i * 3200)
+         }
+         // 全部结束后，清空文字，纯白页面弹出收尾大字
+         setTimeout(() => {
+             document.body.innerHTML = "";
+             const endText = document.createElement('div');
+             endText.classList.add('final');
+             endText.innerText = "恭喜你，今天转正了！";
+             document.body.appendChild(endText);
+             // 停留4秒，自动跳转到林间小道场景
+             setTimeout(()=>{
+                 location.href = "game_scene.html";
+             },4000)
+         }, lines.length * 3200 + 3000)
+     </script>
+ </body>
+ </html>
